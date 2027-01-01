@@ -273,6 +273,7 @@ telemetry-gateway/
 ├── tests/
 │   ├── data/                 # Recorded candump logs for replay
 │   ├── unit/
+│   ├── process/              # Ring stress test with real processes
 │   └── integration/
 ├── LICENSE
 └── README.md

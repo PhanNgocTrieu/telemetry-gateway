@@ -11,3 +11,9 @@ target_link_libraries(unit_tests PRIVATE gateway_core gateway_ipc GTest::gtest_m
 target_include_directories(unit_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 gateway_enable_warnings(unit_tests)
 gtest_discover_tests(unit_tests PROPERTIES TIMEOUT 60)
+
+add_executable(process_tests process/ring_process_test.cpp)
+target_link_libraries(process_tests PRIVATE gateway_ipc GTest::gtest_main)
+target_include_directories(process_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+gateway_enable_warnings(process_tests)
+gtest_discover_tests(process_tests PROPERTIES TIMEOUT 60)
