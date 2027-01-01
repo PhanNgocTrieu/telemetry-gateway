@@ -253,6 +253,7 @@ telemetry-gateway/
 ├── docs/
 │   ├── architecture.md       # Diagrams and sequences
 │   ├── can.md                # CAN, SocketCAN and can-utils in this project
+│   ├── hardware.md           # V3 parts, wiring and bring-up
 │   ├── coding-standard.md    # MISRA C++:2023 base, naming, deviations
 │   ├── decisions.md          # Design decisions and trade-offs
 │   └── benchmark.md          # Method, machine, results
@@ -460,6 +461,8 @@ ESP32 + CAN transceiver ──CAN bus──► Raspberry Pi + CAN HAT (gateway)
 - Do not connect a 5 V MCP2515 module directly to a Raspberry Pi. Its GPIO pins accept 3.3 V only.
 - Use classic CAN at 500 kbit/s on both sides.
 - Enable automatic bus-off recovery: `sudo ip link set can0 up type can bitrate 500000 restart-ms 100`.
+
+Parts list, wiring, Pi and ESP32 setup, bring-up order and real-bus fault tests: [docs/hardware.md](docs/hardware.md).
 
 ---
 
