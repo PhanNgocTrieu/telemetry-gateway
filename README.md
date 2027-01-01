@@ -107,7 +107,7 @@ Fault rules:
 - `OVERHEAT` stays active if BatteryTemp then times out. Only a valid reading at or below 55 °C clears it.
 - Timeout timers start when streaming is turned on, so a signal that never arrives also raises `SENSOR_TIMEOUT`.
 - While streaming is off, signals are not decoded or published. `SENSOR_TIMEOUT` is cleared and not evaluated, `OVERHEAT` keeps its last state, and `CAN_DOWN` and `BUS_OFF` are still tracked.
-- `vcan` has no physical bus and never goes bus-off by itself. Test `BUS_OFF` with a fake `ICanSource`, and on real hardware in V3.
+- `vcan` has no physical bus and never goes bus-off by itself. Test `BUS_OFF` with a fake `CL_Can_Source`, and on real hardware in V3.
 
 ---
 
@@ -222,7 +222,7 @@ This table is the specification for the fault tests.
 | CAN traffic returns | Fault clears, state becomes `Active` after 2 s |
 | `vcan0` goes down or is deleted | `CAN_DOWN`; the daemon stays alive, retries with backoff and reopens the socket |
 | Malformed frames, wrong CRC or repeated counter | Rejected and counted; good signals are unaffected |
-| Bus-off (fake `ICanSource`) | `BUS_OFF` is raised, then clears after the controller restarts |
+| Bus-off (fake `CL_Can_Source`) | `BUS_OFF` is raised, then clears after the controller restarts |
 | CLI killed (`SIGKILL`) | No effect on the daemons |
 | CLI frozen (`SIGSTOP`) for 3 s during `burst`, then resumed | Writer is unaffected; the CLI reports missed samples and continues |
 | Telemetry daemon killed, then restarted | CLI shows `STALE`, state is `Degraded`; both recover without being restarted |
@@ -243,17 +243,20 @@ In V1 the test script restarts killed processes. In V2 systemd does it.
 ```text
 telemetry-gateway/
 ├── .github/workflows/ci.yml
+├── .clang-tidy               # Naming and partial MISRA checks
+├── CLAUDE.md                 # Instructions for Claude Code
 ├── CMakeLists.txt
 ├── cmake/                    # Warnings.cmake, Sanitizers.cmake
 ├── dbus/                     # Interface XML, bus policy file
 ├── docs/
 │   ├── architecture.md       # Diagrams and sequences
+│   ├── coding-standard.md    # MISRA C++:2023 base, naming, deviations
 │   ├── decisions.md          # Design decisions and trade-offs
 │   └── benchmark.md          # Method, machine, results
 ├── include/gateway/
 │   ├── core/                 # Decoder, fault detector, state machine (no OS calls)
-│   ├── hal/                  # ICanSource, UniqueFd, EventLoop
-│   └── ipc/                  # BroadcastRing, ShmSegment, D-Bus wrapper
+│   ├── hal/                  # CL_Can_Source, CL_Unique_Fd, CL_Event_Loop
+│   └── ipc/                  # CL_Broadcast_Ring, CL_Shm_Segment, D-Bus wrapper
 ├── src/
 │   ├── core/  hal/  ipc/
 │   ├── telemetry_main.cpp
@@ -270,16 +273,18 @@ telemetry-gateway/
 └── README.md
 ```
 
-`core/` must not include any Linux header. It uses its own `CanFrame` type, and `hal/` converts from `struct can_frame`.
+`core/` must not include any Linux header. It uses its own `ST_Can_Frame` type, and `hal/` converts from `struct can_frame`.
 
 ---
 
 ## 8. Engineering Rules
 
+Code follows **MISRA C++:2023** as a guideline, plus the naming rules and recorded deviations in [docs/coding-standard.md](docs/coding-standard.md). `clang-tidy` checks the names and some of the MISRA rules.
+
 - **RAII for every resource:** file descriptors, mappings and D-Bus handles use move-only wrappers.
 - **No heap allocation per CAN frame** after startup, checked by a test that counts `operator new` calls.
 - **Time is a parameter.** Core logic receives `now`; it never reads a clock.
-- **Interfaces only where a fake is needed.** `ICanSource` is one. Do not wrap every system call.
+- **Interfaces only where a fake is needed.** `CL_Can_Source` is one. Do not wrap every system call.
 - **Every drop is counted:** kernel socket drops (`SO_RXQ_OVFL`), rejected frames and samples missed by a reader.
 - **Warnings are errors** in CI: `-Wall -Wextra -Wpedantic -Wconversion`.
 
@@ -327,7 +332,7 @@ Write each section 6 test in the same milestone as the feature it checks. Do not
 | Milestone | Build | Done when |
 |---|---|---|
 | **M0** Skeleton | CMake, one test, sanitizers, CI | CI is green on an empty project |
-| **M1** Shared memory | `UniqueFd`, `ShmSegment`, `BroadcastRing` | TSan is clean; the multi-process stress test passes; killing a reader changes nothing |
+| **M1** Shared memory | `CL_Unique_Fd`, `CL_Shm_Segment`, `CL_Broadcast_Ring` | TSan is clean; the multi-process stress test passes; killing a reader changes nothing |
 | **M2** CAN to CLI | `can-sim`, decoder, event loop, telemetry daemon, CLI | Two CLIs show correct live values; allocation and replay tests pass; section 6 tests pass for malformed frames, a killed or frozen CLI, and CLI recovery after a daemon restart |
 | **M3** Control | Fault detector, D-Bus, state machine, manager | Stopping `can-sim` gives `Degraded`, restarting it gives `Active`; all remaining section 6 tests pass |
 | **M4** Proof | Benchmark, README, demo recording | Every section 6 test runs in one command; results are in `docs/benchmark.md` |

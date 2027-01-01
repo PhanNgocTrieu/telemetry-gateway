@@ -1,0 +1,3 @@
+# Naming only: MISRA does not apply here. See docs/coding-standard.md.
+InheritParentConfig: true
+Checks: '-*,readability-identifier-naming'

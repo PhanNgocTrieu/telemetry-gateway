@@ -1,0 +1,39 @@
+# Naming rules and a partial MISRA C++:2023 check for docs/coding-standard.md.
+# Keep both files in step. tests/, tools/ and bench/ check naming only.
+Checks: >-
+  -*,
+  readability-identifier-naming,
+  bugprone-reserved-identifier,
+  cppcoreguidelines-avoid-goto,
+  cppcoreguidelines-macro-usage,
+  cppcoreguidelines-pro-type-cstyle-cast,
+  cppcoreguidelines-pro-type-reinterpret-cast,
+  cppcoreguidelines-pro-type-union-access,
+  cppcoreguidelines-special-member-functions,
+  google-build-using-namespace,
+  google-readability-casting,
+  misc-non-private-member-variables-in-classes,
+  modernize-avoid-c-arrays
+WarningsAsErrors: '*'
+HeaderFilterRegex: '(include/gateway|src|tools|tests|bench)/'
+CheckOptions:
+  - { key: readability-identifier-naming.ClassCase, value: Camel_Snake_Case }
+  - { key: readability-identifier-naming.ClassPrefix, value: CL_ }
+  - { key: readability-identifier-naming.StructCase, value: Camel_Snake_Case }
+  - { key: readability-identifier-naming.StructPrefix, value: ST_ }
+  - { key: readability-identifier-naming.EnumCase, value: Camel_Snake_Case }
+  - { key: readability-identifier-naming.EnumPrefix, value: E_ }
+  - { key: readability-identifier-naming.FunctionCase, value: lower_case }
+  - { key: readability-identifier-naming.MethodCase, value: lower_case }
+  - { key: readability-identifier-naming.VariableCase, value: lower_case }
+  - { key: readability-identifier-naming.ParameterCase, value: lower_case }
+  - { key: readability-identifier-naming.MemberCase, value: lower_case }
+  - { key: readability-identifier-naming.PrivateMemberCase, value: lower_case }
+  - { key: readability-identifier-naming.PrivateMemberSuffix, value: _ }
+  - { key: readability-identifier-naming.ConstexprVariableCase, value: UPPER_CASE }
+  - { key: readability-identifier-naming.GlobalConstantCase, value: UPPER_CASE }
+  - { key: readability-identifier-naming.ScopedEnumConstantCase, value: CamelCase }
+  - { key: readability-identifier-naming.NamespaceCase, value: lower_case }
+  - { key: readability-identifier-naming.MacroDefinitionCase, value: UPPER_CASE }
+  - { key: readability-identifier-naming.MacroDefinitionPrefix, value: TG_ }
+  - { key: misc-non-private-member-variables-in-classes.IgnoreClassesWithAllMemberVariablesBeingPublic, value: true }
