@@ -6,7 +6,7 @@ A multi-process embedded Linux system in **C++17**. It reads vehicle data from C
 
 The focus is **predictable behaviour under failure**: every process can be killed, frozen or restarted, and the rest of the system keeps working or recovers.
 
-> **Status: M0 (skeleton).** Only the build, CI and a CRC-8 helper exist. The rest of this document is the design. Numbers marked *target* are goals, not results.
+> **Status: M1 in progress.** The build, CI, a CRC-8 helper and the shared memory segment exist; the ring does not yet. The rest of this document is the design. Numbers marked *target* are goals, not results.
 
 ---
 
@@ -159,9 +159,10 @@ Writer                                  Reader
 
 | Situation | Handling |
 |---|---|
-| Two daemons started | `flock` on a lock file; the second one exits with a clear error |
-| Startup | Unlink any stale segment, create with `O_EXCL`, initialise, then store `magic` last |
+| Two daemons started | `flock` on a lock file (`<segment>.lock` in `/dev/shm`, never deleted); the second one exits with a clear error |
+| Startup | Unlink any stale segment, create with `O_EXCL`, reserve the memory with `posix_fallocate` (so a full `/dev/shm` is an error, not a later `SIGBUS`), initialise, then store `magic` last |
 | Reader opens too early | Check size with `fstat` before mapping (avoids `SIGBUS`), check `magic`, then retry |
+| Reader runs as another user | It must be in the daemon's group: the segment has mode `0640` |
 | Different version or size | Reader refuses to attach and prints both versions |
 | Daemon killed or frozen | `heartbeat_ns` stops; after 1 s the reader shows `STALE` and tries to reopen the segment |
 | Daemon restarted | New segment with a new `generation`, a random 64-bit value from `getrandom()`, so it does not depend on the unlinked segment; readers attach to it and reset their position |

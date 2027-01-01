@@ -25,6 +25,10 @@ add_library(gateway_hal STATIC src/hal/unique_fd.cpp)
 target_include_directories(gateway_hal PUBLIC include)
 gateway_enable_warnings(gateway_hal)
 
+add_library(gateway_ipc STATIC src/ipc/shm_segment.cpp)
+target_link_libraries(gateway_ipc PUBLIC gateway_hal)
+gateway_enable_warnings(gateway_ipc)
+
 include(CTest)
 if(BUILD_TESTING)
   add_subdirectory(tests)

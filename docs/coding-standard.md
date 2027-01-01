@@ -76,6 +76,7 @@ This is a short guide in our own words, not the full rule set.
 |---|---|---|
 | 0.1.2 | Required | Use every return value, especially from system calls |
 | 6.9.2 | Advisory | Use `std::uint32_t` and similar, not `unsigned` or `long` |
+| 7.0.4 | Required | No `\|` or `&` on signed values; combine POSIX flags with `hal::combine_flags` |
 | 8.2.2 | Required | No C-style or `T(x)` casts; use `static_cast` |
 | 8.2.5 | Required | No `reinterpret_cast` |
 | 10.2.1, 10.2.2 | Required, Advisory | Use `enum class` with an explicit type: `enum class E_X : std::uint8_t` |
