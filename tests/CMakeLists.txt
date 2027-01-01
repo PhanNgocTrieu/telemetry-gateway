@@ -4,6 +4,7 @@ find_package(Threads REQUIRED)
 
 add_executable(unit_tests
   unit/broadcast_ring_test.cpp
+  unit/can_decoder_test.cpp
   unit/crc8_test.cpp
   unit/shm_segment_test.cpp
   unit/unique_fd_test.cpp)

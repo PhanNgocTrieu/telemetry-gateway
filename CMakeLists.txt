@@ -17,7 +17,9 @@ option(ENABLE_TSAN "Enable ThreadSanitizer" OFF)
 include(cmake/Warnings.cmake)
 include(cmake/Sanitizers.cmake)
 
-add_library(gateway_core STATIC src/core/crc8.cpp)
+add_library(gateway_core STATIC
+  src/core/can_decoder.cpp
+  src/core/crc8.cpp)
 target_include_directories(gateway_core PUBLIC src)
 gateway_enable_warnings(gateway_core)
 

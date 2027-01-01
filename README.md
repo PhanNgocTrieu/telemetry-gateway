@@ -6,7 +6,7 @@ A multi-process embedded Linux system in **C++17**. It reads vehicle data from C
 
 The focus is **predictable behaviour under failure**: every process can be killed, frozen or restarted, and the rest of the system keeps working or recovers.
 
-> **Status: M1 done.** The build, CI, a CRC-8 helper and the shared memory ring exist. The daemons and the CLI do not yet. The rest of this document is the design. Numbers marked *target* are goals, not results.
+> **Status: M2 in progress.** The build, CI, the shared memory ring and the CAN decoder exist. The daemons and the CLI do not yet. The rest of this document is the design. Numbers marked *target* are goals, not results.
 
 ---
 
