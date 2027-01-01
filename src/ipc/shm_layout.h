@@ -1,5 +1,5 @@
-#ifndef TG_SHM_LAYOUT_HPP
-#define TG_SHM_LAYOUT_HPP
+#ifndef TG_SHM_LAYOUT_H
+#define TG_SHM_LAYOUT_H
 
 #include <array>
 #include <atomic>
@@ -46,4 +46,4 @@ static_assert(sizeof(ST_Shm_Layout) ==
 
 }  // namespace gateway::ipc
 
-#endif  // TG_SHM_LAYOUT_HPP
+#endif  // TG_SHM_LAYOUT_H

@@ -207,7 +207,7 @@ The node must produce exactly what `can-sim --scenario normal` produces:
 
 - Use **ESP-IDF** (v5.x) and its TWAI driver. Arduino-ESP32 also works, but ESP-IDF matches the C++17 style of the gateway.
 - Proposed location: `firmware/esp32_node/`.
-- **Reuse `src/core/crc8.cpp` and `include/gateway/core/crc8.hpp`** in the firmware build instead of rewriting the CRC. It has no OS dependency, and it keeps one CRC implementation for both ends.
+- **Reuse `src/core/crc8.cpp` and `src/core/crc8.h`** in the firmware build instead of rewriting the CRC. It has no OS dependency, and it keeps one CRC implementation for both ends.
 - Decide whether `firmware/` follows MISRA (like `src/`) or not (like `tools/`). That is a rule change: add the row to [coding-standard.md](coding-standard.md) section 1 and to `.clang-tidy` in the same commit.
 
 ### 4.4 Self-test without a bus

@@ -6,7 +6,7 @@ MISRA covers safety, not naming style, so this document adds the project's namin
 
 ## 1. Which rule applies
 
-| | `src/`, `include/` | `tests/`, `tools/`, `bench/` |
+| | `src/` | `tests/`, `tools/`, `bench/` |
 |---|---|---|
 | MISRA C++:2023 | Yes | No, because GoogleTest macros and test hooks break it |
 | Naming and file rules | Yes | Yes |
@@ -53,8 +53,8 @@ Pattern: `<PREFIX>_<Word>_<Word>...`. Each word starts with a capital letter.
 | `constexpr` or global constant | `UPPER_CASE` | `SLOT_COUNT` | auto |
 | Enum value | `CamelCase` | `E_System_State::Degraded` | auto |
 | Namespace | `snake_case` | `gateway::ipc` | auto |
-| Macro (include guards and build flags only) | `TG_UPPER_CASE` | `TG_BROADCAST_RING_HPP` | auto |
-| File | `snake_case`, without the type prefix | `broadcast_ring.hpp` | review |
+| Macro (include guards and build flags only) | `TG_UPPER_CASE` | `TG_BROADCAST_RING_READER_H` | auto |
+| File | `snake_case`, without the type prefix | `broadcast_ring_reader.h` | review |
 
 - GoogleTest fixtures need `protected` data. Name it like struct members, without the final `_`.
 - Never start a name with `_` or use `__` in it (Rule 5.10.1). One `_` at the end is allowed.
@@ -63,8 +63,9 @@ Pattern: `<PREFIX>_<Word>_<Word>...`. Each word starts with a capital letter.
 
 ## 3. Files
 
-- C++ headers are `.hpp` and sources are `.cpp`.
-- Every header uses an include guard named `TG_<FILE>_HPP`. Do not use `#pragma once` (Rules 19.2.1 and 19.6.1).
+- C++ headers are `.h` and sources are `.cpp`. Both are in the same folder, for example `src/core/crc8.h` and `src/core/crc8.cpp`.
+- Include project headers by their path from `src/`: `#include "core/crc8.h"`.
+- Every header uses an include guard named `TG_<FILE>_H`. Do not use `#pragma once` (Rules 19.2.1 and 19.6.1).
 - Each main type has its own header and source file.
 - Put everything except `main` and `extern "C"` declarations in a namespace (Rule 6.0.3).
 - Never write `using namespace` in a header.
@@ -116,8 +117,8 @@ A new deviation needs a new row here, in the same commit as the code.
 ## 6. Example
 
 ```cpp
-#ifndef TG_SPEED_DECODER_HPP
-#define TG_SPEED_DECODER_HPP
+#ifndef TG_SPEED_DECODER_H
+#define TG_SPEED_DECODER_H
 
 #include <array>
 #include <cstddef>
@@ -146,7 +147,7 @@ private:
 
 }  // namespace gateway::core
 
-#endif  // TG_SPEED_DECODER_HPP
+#endif  // TG_SPEED_DECODER_H
 ```
 
 ## 7. Checking

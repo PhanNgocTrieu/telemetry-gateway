@@ -1,7 +1,7 @@
-#ifndef TG_RING_TEST_SAMPLES_HPP
-#define TG_RING_TEST_SAMPLES_HPP
+#ifndef TG_RING_TEST_SAMPLES_H
+#define TG_RING_TEST_SAMPLES_H
 
-#include "gateway/ipc/sample.hpp"
+#include "ipc/sample.h"
 
 #include <cstdint>
 
@@ -24,4 +24,4 @@ inline bool is_intact(const ipc::ST_Sample& sample) {
 
 }  // namespace gateway::test
 
-#endif  // TG_RING_TEST_SAMPLES_HPP
+#endif  // TG_RING_TEST_SAMPLES_H

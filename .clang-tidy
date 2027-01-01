@@ -15,7 +15,7 @@ Checks: >-
   misc-non-private-member-variables-in-classes,
   modernize-avoid-c-arrays
 WarningsAsErrors: '*'
-HeaderFilterRegex: '(include/gateway|src|tools|tests|bench)/'
+HeaderFilterRegex: '(src|tools|tests|bench)/'
 CheckOptions:
   - { key: readability-identifier-naming.ClassCase, value: Camel_Snake_Case }
   - { key: readability-identifier-naming.ClassPrefix, value: CL_ }

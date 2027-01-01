@@ -1,4 +1,4 @@
-#include "gateway/ipc/shm_segment.hpp"
+#include "ipc/shm_segment.h"
 
 #include <fcntl.h>
 #include <sys/mman.h>

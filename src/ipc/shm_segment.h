@@ -1,8 +1,8 @@
-#ifndef TG_SHM_SEGMENT_HPP
-#define TG_SHM_SEGMENT_HPP
+#ifndef TG_SHM_SEGMENT_H
+#define TG_SHM_SEGMENT_H
 
-#include "gateway/hal/unique_fd.hpp"
-#include "gateway/ipc/shm_layout.hpp"
+#include "hal/unique_fd.h"
+#include "ipc/shm_layout.h"
 
 #include <cstdint>
 #include <string>
@@ -64,4 +64,4 @@ private:
 
 }  // namespace gateway::ipc
 
-#endif  // TG_SHM_SEGMENT_HPP
+#endif  // TG_SHM_SEGMENT_H

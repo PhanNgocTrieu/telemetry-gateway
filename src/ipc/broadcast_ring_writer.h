@@ -1,8 +1,8 @@
-#ifndef TG_BROADCAST_RING_WRITER_HPP
-#define TG_BROADCAST_RING_WRITER_HPP
+#ifndef TG_BROADCAST_RING_WRITER_H
+#define TG_BROADCAST_RING_WRITER_H
 
-#include "gateway/ipc/sample.hpp"
-#include "gateway/ipc/shm_layout.hpp"
+#include "ipc/sample.h"
+#include "ipc/shm_layout.h"
 
 #include <cstdint>
 
@@ -24,4 +24,4 @@ private:
 
 }  // namespace gateway::ipc
 
-#endif  // TG_BROADCAST_RING_WRITER_HPP
+#endif  // TG_BROADCAST_RING_WRITER_H

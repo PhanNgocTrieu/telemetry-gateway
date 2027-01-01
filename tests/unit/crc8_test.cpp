@@ -1,4 +1,4 @@
-#include "gateway/core/crc8.hpp"
+#include "core/crc8.h"
 
 #include <cstdint>
 #include <initializer_list>

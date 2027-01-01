@@ -1,6 +1,6 @@
-#include "gateway/ipc/broadcast_ring_reader.hpp"
-#include "gateway/ipc/broadcast_ring_writer.hpp"
-#include "ring_test_samples.hpp"
+#include "ipc/broadcast_ring_reader.h"
+#include "ipc/broadcast_ring_writer.h"
+#include "ring_test_samples.h"
 
 #include <algorithm>
 #include <array>

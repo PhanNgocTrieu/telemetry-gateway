@@ -1,4 +1,4 @@
-#include "gateway/ipc/broadcast_ring_writer.hpp"
+#include "ipc/broadcast_ring_writer.h"
 
 #include <atomic>
 #include <cstdint>

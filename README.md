@@ -258,12 +258,10 @@ telemetry-gateway/
 │   ├── coding-standard.md    # MISRA C++:2023 base, naming, deviations
 │   ├── decisions.md          # Design decisions and trade-offs
 │   └── benchmark.md          # Method, machine, results
-├── include/gateway/
+├── src/                      # Headers (.h) and sources (.cpp) sit together
 │   ├── core/                 # Decoder, fault detector, state machine (no OS calls)
 │   ├── hal/                  # CL_Can_Source, CL_Unique_Fd, CL_Event_Loop
-│   └── ipc/                  # Broadcast ring writer and reader, CL_Shm_Segment, D-Bus wrapper
-├── src/
-│   ├── core/  hal/  ipc/
+│   ├── ipc/                  # Broadcast ring writer and reader, CL_Shm_Segment, D-Bus wrapper
 │   ├── telemetry_main.cpp
 │   ├── manager_main.cpp
 │   └── monitor_main.cpp

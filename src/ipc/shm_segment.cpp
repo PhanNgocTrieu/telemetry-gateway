@@ -1,6 +1,6 @@
-#include "gateway/ipc/shm_segment.hpp"
+#include "ipc/shm_segment.h"
 
-#include "gateway/hal/posix_flags.hpp"
+#include "hal/posix_flags.h"
 
 #include <fcntl.h>
 #include <sys/file.h>

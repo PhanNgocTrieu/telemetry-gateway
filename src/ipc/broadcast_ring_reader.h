@@ -1,8 +1,8 @@
-#ifndef TG_BROADCAST_RING_READER_HPP
-#define TG_BROADCAST_RING_READER_HPP
+#ifndef TG_BROADCAST_RING_READER_H
+#define TG_BROADCAST_RING_READER_H
 
-#include "gateway/ipc/sample.hpp"
-#include "gateway/ipc/shm_layout.hpp"
+#include "ipc/sample.h"
+#include "ipc/shm_layout.h"
 
 #include <cstdint>
 #include <optional>
@@ -31,4 +31,4 @@ private:
 
 }  // namespace gateway::ipc
 
-#endif  // TG_BROADCAST_RING_READER_HPP
+#endif  // TG_BROADCAST_RING_READER_H

@@ -1,5 +1,5 @@
-#ifndef TG_UNIQUE_FD_HPP
-#define TG_UNIQUE_FD_HPP
+#ifndef TG_UNIQUE_FD_H
+#define TG_UNIQUE_FD_H
 
 namespace gateway::hal {
 
@@ -27,4 +27,4 @@ private:
 
 }  // namespace gateway::hal
 
-#endif  // TG_UNIQUE_FD_HPP
+#endif  // TG_UNIQUE_FD_H

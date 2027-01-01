@@ -1,5 +1,5 @@
-#ifndef TG_SAMPLE_HPP
-#define TG_SAMPLE_HPP
+#ifndef TG_SAMPLE_H
+#define TG_SAMPLE_H
 
 #include <cstdint>
 
@@ -15,4 +15,4 @@ struct ST_Sample {
 
 }  // namespace gateway::ipc
 
-#endif  // TG_SAMPLE_HPP
+#endif  // TG_SAMPLE_H

@@ -1,5 +1,5 @@
-#ifndef TG_POSIX_FLAGS_HPP
-#define TG_POSIX_FLAGS_HPP
+#ifndef TG_POSIX_FLAGS_H
+#define TG_POSIX_FLAGS_H
 
 #include <cstdint>
 #include <initializer_list>
@@ -17,4 +17,4 @@ constexpr int combine_flags(std::initializer_list<int> flags) noexcept {
 
 }  // namespace gateway::hal
 
-#endif  // TG_POSIX_FLAGS_HPP
+#endif  // TG_POSIX_FLAGS_H

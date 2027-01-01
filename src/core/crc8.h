@@ -1,5 +1,5 @@
-#ifndef TG_CRC8_HPP
-#define TG_CRC8_HPP
+#ifndef TG_CRC8_H
+#define TG_CRC8_H
 
 #include <cstdint>
 
@@ -17,4 +17,4 @@ private:
 
 }  // namespace gateway::core
 
-#endif  // TG_CRC8_HPP
+#endif  // TG_CRC8_H

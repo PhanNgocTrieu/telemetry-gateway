@@ -1,11 +1,11 @@
 // One writer process and several reader processes, as in the real system.
 // TSan cannot see races between processes, so every sample carries a checksum.
 
-#include "gateway/hal/unique_fd.hpp"
-#include "gateway/ipc/broadcast_ring_reader.hpp"
-#include "gateway/ipc/broadcast_ring_writer.hpp"
-#include "gateway/ipc/shm_segment.hpp"
-#include "ring_test_samples.hpp"
+#include "hal/unique_fd.h"
+#include "ipc/broadcast_ring_reader.h"
+#include "ipc/broadcast_ring_writer.h"
+#include "ipc/shm_segment.h"
+#include "ring_test_samples.h"
 
 #include <sched.h>
 #include <signal.h>

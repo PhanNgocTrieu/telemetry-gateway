@@ -1,4 +1,4 @@
-#include "gateway/ipc/broadcast_ring_reader.hpp"
+#include "ipc/broadcast_ring_reader.h"
 
 #include <algorithm>
 #include <atomic>
