@@ -32,6 +32,23 @@ jobs:
       - name: Test
         run: ctest --test-dir build --output-on-failure --no-tests=error
 
+  integration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install dependencies
+        run: sudo apt-get update && sudo apt-get install -y cmake g++ libgtest-dev libgmock-dev iproute2 "linux-modules-extra-$(uname -r)"
+      - name: Load vcan
+        run: sudo modprobe vcan
+      - name: Configure
+        run: cmake -B build -DENABLE_WERROR=ON -DENABLE_ASAN=ON
+      - name: Build
+        run: cmake --build build -j"$(nproc)"
+      - name: Test
+        # Root creates a CAN interface for each test. A skipped test fails here.
+        run: sudo TG_REQUIRE_ALL_TESTS=1 ctest --test-dir build -L integration --output-on-failure --no-tests=error
+
   clang-tidy:
     runs-on: ubuntu-24.04
     timeout-minutes: 15

@@ -6,6 +6,7 @@ add_executable(unit_tests
   unit/broadcast_ring_test.cpp
   unit/can_decoder_test.cpp
   unit/crc8_test.cpp
+  unit/event_loop_test.cpp
   unit/shm_segment_test.cpp
   unit/unique_fd_test.cpp)
 target_link_libraries(unit_tests PRIVATE gateway_core gateway_ipc GTest::gtest_main Threads::Threads)
@@ -18,3 +19,9 @@ target_link_libraries(process_tests PRIVATE gateway_ipc GTest::gtest_main)
 target_include_directories(process_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 gateway_enable_warnings(process_tests)
 gtest_discover_tests(process_tests PROPERTIES TIMEOUT 60)
+
+# These share a CAN interface, so they must not run at the same time.
+add_executable(integration_tests integration/can_socket_test.cpp)
+target_link_libraries(integration_tests PRIVATE gateway_hal GTest::gtest_main)
+gateway_enable_warnings(integration_tests)
+gtest_discover_tests(integration_tests PROPERTIES TIMEOUT 60 RESOURCE_LOCK can_interface LABELS integration)

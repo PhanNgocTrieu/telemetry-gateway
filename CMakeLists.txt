@@ -23,8 +23,13 @@ add_library(gateway_core STATIC
 target_include_directories(gateway_core PUBLIC src)
 gateway_enable_warnings(gateway_core)
 
-add_library(gateway_hal STATIC src/hal/unique_fd.cpp)
-target_include_directories(gateway_hal PUBLIC src)
+add_library(gateway_hal STATIC
+  src/hal/can_socket.cpp
+  src/hal/event_loop.cpp
+  src/hal/monotonic_clock.cpp
+  src/hal/timer.cpp
+  src/hal/unique_fd.cpp)
+target_link_libraries(gateway_hal PUBLIC gateway_core)
 gateway_enable_warnings(gateway_hal)
 
 add_library(gateway_ipc STATIC

@@ -101,7 +101,7 @@ Linux APIs make a few rules impossible to follow. Each deviation is allowed **on
 |---|---|---|---|
 | D1 | 8.2.6 (Required) | `CL_Shm_Segment` | `mmap` returns `void*`, which must become a typed pointer. Check size and alignment first |
 | D2 | 21.6.3 (Required) | `CL_Shm_Segment` | Placement `new` starts the lifetime of the atomics in shared memory |
-| D3 | 8.2.5 (Required) | SocketCAN socket code in `hal/` | `bind` needs a `sockaddr*` |
+| D3 | 8.2.5 (Required) | SocketCAN socket code in `hal/` | `bind` needs a `sockaddr*`, and the kernel drop counter arrives as raw bytes |
 | D4 | 21.10.3 (Required) | `CL_Event_Loop` | `signalfd` needs a signal mask. No signal handlers are installed |
 | D5 | 8.2.6 (Required) | D-Bus wrapper in `ipc/` | `sd-bus` callbacks pass the object as `void*` |
 

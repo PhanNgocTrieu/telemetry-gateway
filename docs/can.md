@@ -5,7 +5,7 @@ This document explains the parts of CAN that the gateway uses, and how to work w
 - The signal table (IDs, DLC, scale, period, timeout) lives in [README section 3](../README.md#3-can-signals). It is the only source of truth. This document explains it and never repeats the table.
 - Code that touches CAN follows [coding-standard.md](coding-standard.md).
 
-> **Status: M0.** Only `CL_Crc8` exists. `CL_Can_Source`, the decoder and `can-sim` arrive in M2. Code in this document shows the intended design.
+> **Status: M2 in progress.** The CAN socket, `CL_Can_Source` and the decoder exist. `can-sim`, the daemon and the fault detector do not yet. Code in this document shows the intended design.
 
 ---
 
@@ -103,7 +103,7 @@ vcan0 / can0
 hal::CL_Can_Socket  ── implements ──  CL_Can_Source   (fake in unit tests)
     │  ST_Can_Frame + timestamp_ns
     ▼
-core decoder  ──► valid sample ──► CL_Broadcast_Ring (shared memory)
+core decoder  ──► valid sample ──► CL_Broadcast_Ring_Writer (shared memory)
     │            └► rejection counters
     ▼
 fault detector ──► OVERHEAT, SENSOR_TIMEOUT, CAN_DOWN, BUS_OFF ──► D-Bus
@@ -117,8 +117,8 @@ The daemon opens one raw socket, in its `epoll` loop:
 2. `CAN_RAW_FILTER` with one filter per known ID and mask `CAN_SFF_MASK` (`0x7FF`). The kernel drops unknown IDs. The mask ignores the EFF and RTR flags on purpose: an extended or remote frame whose low 11 bits match a known ID still passes, so the decoder can reject and count it.
 3. `CAN_RAW_ERR_FILTER` with `CAN_ERR_BUSOFF | CAN_ERR_RESTARTED | CAN_ERR_CRTL`.
 4. `SO_RXQ_OVFL`, so each `recvmsg` reports how many frames the kernel dropped.
-5. `SO_TIMESTAMPING` or `CLOCK_MONOTONIC` at read time for `timestamp_ns`. Pick one and record it in `docs/decisions.md`.
-6. `ioctl(SIOCGIFINDEX)`, then `bind` to the interface. The cast to `sockaddr*` is deviation **D3**:
+5. `timestamp_ns` is `CLOCK_MONOTONIC` at read time. See [decisions.md](decisions.md).
+6. `if_nametoindex`, then `bind` to the interface. `bind` succeeds even if the interface is down, so check `SO_ERROR` afterwards. The cast to `sockaddr*` is deviation **D3**:
 
 ```cpp
 // hal/can_socket.cpp
@@ -145,7 +145,7 @@ constexpr std::uint32_t read_u16_le(const std::array<std::uint8_t, MAX_CAN_DATA>
 }
 ```
 
-Keep values as scaled integers, not `double` (coding standard section 4). For example, store speed in units of 0.01 km/h, exactly as it arrives.
+Keep values as scaled integers, not `double` (coding standard section 4). Values are in thousandths of the unit: 100.00 km/h is `100000`.
 
 Check each frame in this order, and count every rejection under its own reason:
 
@@ -201,7 +201,7 @@ With `CAN_RAW_ERR_FILTER` set, error frames arrive on the same socket with `CAN_
 | `CAN_ERR_RESTARTED` (`0x100`) | — | Clear `BUS_OFF` |
 | `CAN_ERR_CRTL` (`0x04`) | `data[1]`: warning, passive, back to active | Log and count; no fault in V1 |
 
-`vcan` never produces error frames. Test `BUS_OFF` with a fake `CL_Can_Source` that returns these frames.
+`vcan` never produces error frames itself, but it forwards one sent by a program. The integration tests use this to check the socket. Use a fake `CL_Can_Source` to test the fault detector.
 
 ---
 
@@ -268,9 +268,9 @@ Recorded logs for replay tests go in `tests/data/`, together with the values the
 | What | How | Needs root |
 |---|---|:-:|
 | Byte assembly, scaling, DLC, CRC, counter | Unit tests on the decoder with `ST_Can_Frame` values | No |
-| Bus-off and error frames | Fake `CL_Can_Source` | No |
+| Bus-off and error frames | Fake `CL_Can_Source`; error frames sent on `vcan0` for the socket | No |
 | No allocation per frame | Test that counts `operator new` around the decode path | No |
-| Socket, filters, `CAN_DOWN` | Integration tests on `vcan0` (`ip link set vcan0 down`, `ip link delete vcan0`) | Yes, for `ip link` |
+| Socket, filters, `CAN_DOWN` | Integration tests on `vcan0` (`ip link set vcan0 down`, `ip link delete vcan0`) | Only `CAN_DOWN`, for `ip link` |
 | End to end | Replay a log from `tests/data/` and compare the published samples | Yes, for `vcan` setup |
 
 Every test vector in README section 3 must also be a unit test, as `Crc8.MatchesReadmeSpeedFrame` already is.

@@ -6,7 +6,7 @@ A multi-process embedded Linux system in **C++17**. It reads vehicle data from C
 
 The focus is **predictable behaviour under failure**: every process can be killed, frozen or restarted, and the rest of the system keeps working or recovers.
 
-> **Status: M2 in progress.** The build, CI, the shared memory ring and the CAN decoder exist. The daemons and the CLI do not yet. The rest of this document is the design. Numbers marked *target* are goals, not results.
+> **Status: M2 in progress.** The build, CI, the shared memory ring, the CAN decoder, the CAN socket and the event loop exist. The daemons and the CLI do not yet. The rest of this document is the design. Numbers marked *target* are goals, not results.
 
 ---
 
@@ -260,7 +260,7 @@ telemetry-gateway/
 │   └── benchmark.md          # Method, machine, results
 ├── src/                      # Headers (.h) and sources (.cpp) sit together
 │   ├── core/                 # Decoder, fault detector, state machine (no OS calls)
-│   ├── hal/                  # CL_Can_Source, CL_Unique_Fd, CL_Event_Loop
+│   ├── hal/                  # CL_Can_Source, CL_Can_Socket, CL_Event_Loop, CL_Timer, CL_Unique_Fd
 │   ├── ipc/                  # Broadcast ring writer and reader, CL_Shm_Segment, D-Bus wrapper
 │   ├── telemetry_main.cpp
 │   ├── manager_main.cpp
@@ -309,7 +309,7 @@ Code follows **MISRA C++:2023** as a guideline, plus the naming rules and record
 - GCC warns that TSan does not support `atomic_thread_fence` (`-Wtsan`). The payload is atomic, so the test is still useful, but exclude that warning from `-Werror` in the TSan build.
 - Coverage *target*: 90% of lines in `core/` and `ipc/`. Do not chase coverage in `main` files.
 
-CI jobs: GCC build and tests, Clang build and tests, ASan + UBSan, TSan, `clang-tidy`, integration (added with the first integration test). The integration job needs the `vcan` module. If the runner does not have it, install the extra kernel modules package or run that job on your own machine.
+CI jobs: GCC build and tests, Clang build and tests, ASan + UBSan, TSan, `clang-tidy`, integration. The integration job needs the `vcan` module. If the runner does not have it, install the extra kernel modules package or run that job on your own machine.
 
 ---
 
@@ -388,6 +388,12 @@ ctest --test-dir build --output-on-failure
 cmake -B build-tsan -DCMAKE_BUILD_TYPE=Debug -DENABLE_TSAN=ON
 cmake --build build-tsan -j"$(nproc)"
 ctest --test-dir build-tsan --output-on-failure
+```
+
+Integration tests use `vcan0` if it exists and are skipped otherwise. Tests that take an interface down need root, and create their own interface:
+
+```bash
+sudo ctest --test-dir build -L integration --output-on-failure
 ```
 
 If GoogleTest is not installed, CMake downloads a pinned version. Add `-DENABLE_WERROR=ON` to treat warnings as errors, as CI does.
