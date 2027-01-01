@@ -21,6 +21,10 @@ add_library(gateway_core STATIC src/core/crc8.cpp)
 target_include_directories(gateway_core PUBLIC include)
 gateway_enable_warnings(gateway_core)
 
+add_library(gateway_hal STATIC src/hal/unique_fd.cpp)
+target_include_directories(gateway_hal PUBLIC include)
+gateway_enable_warnings(gateway_hal)
+
 include(CTest)
 if(BUILD_TESTING)
   add_subdirectory(tests)
