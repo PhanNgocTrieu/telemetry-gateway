@@ -1,0 +1,27 @@
+cmake_minimum_required(VERSION 3.22)
+project(telemetry_gateway VERSION 0.1.0 LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
+if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+  set(CMAKE_BUILD_TYPE Debug CACHE STRING "Build type" FORCE)
+endif()
+
+option(ENABLE_WERROR "Treat compiler warnings as errors" OFF)
+option(ENABLE_ASAN "Enable AddressSanitizer and UndefinedBehaviorSanitizer" OFF)
+option(ENABLE_TSAN "Enable ThreadSanitizer" OFF)
+
+include(cmake/Warnings.cmake)
+include(cmake/Sanitizers.cmake)
+
+add_library(gateway_core STATIC src/core/crc8.cpp)
+target_include_directories(gateway_core PUBLIC include)
+gateway_enable_warnings(gateway_core)
+
+include(CTest)
+if(BUILD_TESTING)
+  add_subdirectory(tests)
+endif()

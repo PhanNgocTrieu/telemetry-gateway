@@ -1,10 +1,12 @@
 # Automotive Telemetry Gateway
 
+[![CI](https://github.com/PhanNgocTrieu/telemetry-gateway/actions/workflows/ci.yml/badge.svg)](https://github.com/PhanNgocTrieu/telemetry-gateway/actions/workflows/ci.yml)
+
 A multi-process embedded Linux system in **C++17**. It reads vehicle data from CAN, shares it with other processes through shared memory, and reports faults and system state over D-Bus. It runs on any Linux PC or WSL2, with no hardware.
 
 The focus is **predictable behaviour under failure**: every process can be killed, frozen or restarted, and the rest of the system keeps working or recovers.
 
-> **Status: design.** Nothing is implemented yet. Numbers marked *target* are goals, not results.
+> **Status: M0 (skeleton).** Only the build, CI and a CRC-8 helper exist. The rest of this document is the design. Numbers marked *target* are goals, not results.
 
 ---
 
@@ -246,10 +248,11 @@ telemetry-gateway/
 ├── .clang-tidy               # Naming and partial MISRA checks
 ├── CLAUDE.md                 # Instructions for Claude Code
 ├── CMakeLists.txt
-├── cmake/                    # Warnings.cmake, Sanitizers.cmake
+├── cmake/                    # Warnings, sanitizers, GoogleTest
 ├── dbus/                     # Interface XML, bus policy file
 ├── docs/
 │   ├── architecture.md       # Diagrams and sequences
+│   ├── can.md                # CAN, SocketCAN and can-utils in this project
 │   ├── coding-standard.md    # MISRA C++:2023 base, naming, deviations
 │   ├── decisions.md          # Design decisions and trade-offs
 │   └── benchmark.md          # Method, machine, results
@@ -305,7 +308,7 @@ Code follows **MISRA C++:2023** as a guideline, plus the naming rules and record
 - GCC warns that TSan does not support `atomic_thread_fence` (`-Wtsan`). The payload is atomic, so the test is still useful, but exclude that warning from `-Werror` in the TSan build.
 - Coverage *target*: 90% of lines in `core/` and `ipc/`. Do not chase coverage in `main` files.
 
-CI jobs: GCC build and tests, Clang build and tests, ASan + UBSan, TSan, `clang-tidy`, integration. The integration job needs the `vcan` module. If the runner does not have it, install the extra kernel modules package or run that job on your own machine.
+CI jobs: GCC build and tests, Clang build and tests, ASan + UBSan, TSan, `clang-tidy`, integration (added with the first integration test). The integration job needs the `vcan` module. If the runner does not have it, install the extra kernel modules package or run that job on your own machine.
 
 ---
 
@@ -357,7 +360,7 @@ Write each section 6 test in the same milestone as the feature it checks. Do not
 
 ## 12. Quick Start
 
-These commands describe the intended workflow. They will work once M0–M2 exist.
+These commands describe the intended workflow. **Build and test** works now. The rest will work once M1–M3 exist.
 
 ### Prerequisites
 
@@ -385,6 +388,8 @@ cmake -B build-tsan -DCMAKE_BUILD_TYPE=Debug -DENABLE_TSAN=ON
 cmake --build build-tsan -j"$(nproc)"
 ctest --test-dir build-tsan --output-on-failure
 ```
+
+If GoogleTest is not installed, CMake downloads a pinned version. Add `-DENABLE_WERROR=ON` to treat warnings as errors, as CI does.
 
 ### Create the virtual CAN interface
 
