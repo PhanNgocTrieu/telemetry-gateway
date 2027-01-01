@@ -34,7 +34,7 @@ Pattern: `<PREFIX>_<Word>_<Word>...`. Each word starts with a capital letter.
 
 | Type | Prefix | Example | Check |
 |---|---|---|---|
-| Class, including interfaces | `CL_` | `CL_Broadcast_Ring`, `CL_Can_Source` | auto |
+| Class, including interfaces | `CL_` | `CL_Broadcast_Ring_Reader`, `CL_Can_Source` | auto |
 | Struct | `ST_` | `ST_Can_Frame` | auto |
 | Enum | `E_` | `E_System_State` | auto |
 
@@ -56,6 +56,7 @@ Pattern: `<PREFIX>_<Word>_<Word>...`. Each word starts with a capital letter.
 | Macro (include guards and build flags only) | `TG_UPPER_CASE` | `TG_BROADCAST_RING_HPP` | auto |
 | File | `snake_case`, without the type prefix | `broadcast_ring.hpp` | review |
 
+- GoogleTest fixtures need `protected` data. Name it like struct members, without the final `_`.
 - Never start a name with `_` or use `__` in it (Rule 5.10.1). One `_` at the end is allowed.
 - Put the unit in the name when the type does not show it: `timeout_ms`, `speed_kmh`.
 - Names required by a library or the C++ standard, such as `value_type` or `struct can_frame`, keep their original form. If `clang-tidy` reports one, add `// NOLINT(readability-identifier-naming)` on that line.

@@ -6,7 +6,7 @@ A multi-process embedded Linux system in **C++17**. It reads vehicle data from C
 
 The focus is **predictable behaviour under failure**: every process can be killed, frozen or restarted, and the rest of the system keeps working or recovers.
 
-> **Status: M1 in progress.** The build, CI, a CRC-8 helper and the shared memory segment exist; the ring does not yet. The rest of this document is the design. Numbers marked *target* are goals, not results.
+> **Status: M1 done.** The build, CI, a CRC-8 helper and the shared memory ring exist. The daemons and the CLI do not yet. The rest of this document is the design. Numbers marked *target* are goals, not results.
 
 ---
 
@@ -132,7 +132,7 @@ Header:  magic | version | slot_size | capacity | generation | heartbeat_ns
 Slots:   [ seq | payload words ] x 1024   (each slot aligned to 64 bytes)
 ```
 
-Payload: `timestamp_ns` (`CLOCK_MONOTONIC`), signal ID, flags, value.
+Payload: `timestamp_ns` (`CLOCK_MONOTONIC`), signal ID, flags, value. The value is a signed 64-bit integer in thousandths of the unit, so 100.00 km/h is `100000`. This is exact for every signal in section 3.
 
 ### Protocol
 
@@ -152,7 +152,7 @@ Writer                                  Reader
 - Readers must copy, so this is **not zero-copy**. The benefit is no system call per sample and no way for a reader to block the writer.
 - `static_assert(std::atomic<uint64_t>::is_always_lock_free)`: a lock-based atomic would not work across processes.
 - A new reader starts at `write_index`, so it shows only new samples.
-- An overwritten reader resumes at `write_index - capacity / 2` and counts every sample it skipped. Resuming at the oldest slot would risk being overwritten again at once.
+- An overwritten reader resumes at `write_index - capacity / 2` and counts every sample it skipped. Resuming at the oldest slot would risk being overwritten again at once. A CPU may show the new `seq` before the new `write_index`, so the reader uses the larger of `write_index` and `seq / 2`.
 - Readers poll. The CLI refreshes at 10 Hz and does not need a wake-up mechanism.
 
 ### Lifecycle
@@ -261,7 +261,7 @@ telemetry-gateway/
 ├── include/gateway/
 │   ├── core/                 # Decoder, fault detector, state machine (no OS calls)
 │   ├── hal/                  # CL_Can_Source, CL_Unique_Fd, CL_Event_Loop
-│   └── ipc/                  # CL_Broadcast_Ring, CL_Shm_Segment, D-Bus wrapper
+│   └── ipc/                  # Broadcast ring writer and reader, CL_Shm_Segment, D-Bus wrapper
 ├── src/
 │   ├── core/  hal/  ipc/
 │   ├── telemetry_main.cpp
@@ -337,7 +337,7 @@ Write each section 6 test in the same milestone as the feature it checks. Do not
 | Milestone | Build | Done when |
 |---|---|---|
 | **M0** Skeleton | CMake, one test, sanitizers, CI | CI is green on an empty project |
-| **M1** Shared memory | `CL_Unique_Fd`, `CL_Shm_Segment`, `CL_Broadcast_Ring` | TSan is clean; the multi-process stress test passes; killing a reader changes nothing |
+| **M1** Shared memory | `CL_Unique_Fd`, `CL_Shm_Segment`, `CL_Broadcast_Ring_Writer`, `CL_Broadcast_Ring_Reader` | TSan is clean; the multi-process stress test passes; killing a reader changes nothing |
 | **M2** CAN to CLI | `can-sim`, decoder, event loop, telemetry daemon, CLI | Two CLIs show correct live values; allocation and replay tests pass; section 6 tests pass for malformed frames, a killed or frozen CLI, and CLI recovery after a daemon restart |
 | **M3** Control | Fault detector, D-Bus, state machine, manager | Stopping `can-sim` gives `Degraded`, restarting it gives `Active`; all remaining section 6 tests pass |
 | **M4** Proof | Benchmark, README, demo recording | Every section 6 test runs in one command; results are in `docs/benchmark.md` |

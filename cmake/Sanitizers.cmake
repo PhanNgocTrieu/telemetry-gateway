@@ -12,4 +12,9 @@ endif()
 if(ENABLE_TSAN)
   add_compile_options(-fsanitize=thread -fno-omit-frame-pointer)
   add_link_options(-fsanitize=thread)
+  if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+    # TSan does not model atomic_thread_fence. The ring payload is atomic, so
+    # the test stays useful; see README section 9.
+    add_compile_options(-Wno-error=tsan)
+  endif()
 endif()
