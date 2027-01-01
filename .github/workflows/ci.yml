@@ -38,9 +38,14 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Install dependencies
-        run: sudo apt-get update && sudo apt-get install -y cmake g++ libgtest-dev libgmock-dev iproute2 "linux-modules-extra-$(uname -r)"
+        run: sudo apt-get update && sudo apt-get install -y cmake g++ libgtest-dev libgmock-dev iproute2
       - name: Load vcan
-        run: sudo modprobe vcan
+        # Ubuntu kernels before 7.0 keep vcan in a separate package.
+        run: |
+          if ! sudo modprobe vcan; then
+            sudo apt-get install -y "linux-modules-extra-$(uname -r)"
+            sudo modprobe vcan
+          fi
       - name: Configure
         run: cmake -B build -DENABLE_WERROR=ON -DENABLE_ASAN=ON
       - name: Build

@@ -309,7 +309,7 @@ Code follows **MISRA C++:2023** as a guideline, plus the naming rules and record
 - GCC warns that TSan does not support `atomic_thread_fence` (`-Wtsan`). The payload is atomic, so the test is still useful, but exclude that warning from `-Werror` in the TSan build.
 - Coverage *target*: 90% of lines in `core/` and `ipc/`. Do not chase coverage in `main` files.
 
-CI jobs: GCC build and tests, Clang build and tests, ASan + UBSan, TSan, `clang-tidy`, integration. The integration job needs the `vcan` module. If the runner does not have it, install the extra kernel modules package or run that job on your own machine.
+CI jobs: GCC build and tests, Clang build and tests, ASan + UBSan, TSan, `clang-tidy`, integration. The integration job needs the `vcan` module. Kernel 7.0 on the CI runner includes it; for older kernels the job installs the extra kernel modules package.
 
 ---
 
