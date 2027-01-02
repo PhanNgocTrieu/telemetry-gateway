@@ -23,11 +23,14 @@ target_include_directories(process_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 gateway_enable_warnings(process_tests)
 gtest_discover_tests(process_tests PROPERTIES TIMEOUT 60)
 
-add_executable(allocation_tests allocation/allocation_test.cpp)
-target_link_libraries(allocation_tests PRIVATE can_tools gateway_app GTest::gtest_main)
-target_include_directories(allocation_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
-gateway_enable_warnings(allocation_tests)
-gtest_discover_tests(allocation_tests PROPERTIES TIMEOUT 60)
+# Sanitizers bring their own operator new, so it cannot be replaced there.
+if(NOT ENABLE_ASAN AND NOT ENABLE_TSAN)
+  add_executable(allocation_tests allocation/allocation_test.cpp)
+  target_link_libraries(allocation_tests PRIVATE can_tools gateway_app GTest::gtest_main)
+  target_include_directories(allocation_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+  gateway_enable_warnings(allocation_tests)
+  gtest_discover_tests(allocation_tests PROPERTIES TIMEOUT 60)
+endif()
 
 # These share a CAN interface, so they must not run at the same time.
 add_executable(integration_tests
