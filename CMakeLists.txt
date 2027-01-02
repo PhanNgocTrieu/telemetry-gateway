@@ -39,6 +39,21 @@ add_library(gateway_ipc STATIC
 target_link_libraries(gateway_ipc PUBLIC gateway_hal)
 gateway_enable_warnings(gateway_ipc)
 
+add_library(can_tools STATIC
+  tools/can_sim_scenario.cpp
+  tools/can_text.cpp)
+target_include_directories(can_tools PUBLIC tools)
+target_link_libraries(can_tools PUBLIC gateway_core)
+gateway_enable_warnings(can_tools)
+
+add_executable(can-sim tools/can_sim.cpp)
+target_link_libraries(can-sim PRIVATE can_tools gateway_hal)
+gateway_enable_warnings(can-sim)
+
+add_executable(can-watch tools/can_watch.cpp)
+target_link_libraries(can-watch PRIVATE can_tools gateway_hal)
+gateway_enable_warnings(can-watch)
+
 include(CTest)
 if(BUILD_TESTING)
   add_subdirectory(tests)

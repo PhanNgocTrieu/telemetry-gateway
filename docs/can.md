@@ -5,7 +5,7 @@ This document explains the parts of CAN that the gateway uses, and how to work w
 - The signal table (IDs, DLC, scale, period, timeout) lives in [README section 3](../README.md#3-can-signals). It is the only source of truth. This document explains it and never repeats the table.
 - Code that touches CAN follows [coding-standard.md](coding-standard.md).
 
-> **Status: M2 in progress.** The CAN socket, `CL_Can_Source` and the decoder exist. `can-sim`, the daemon and the fault detector do not yet. Code in this document shows the intended design.
+> **Status: M2 in progress.** The CAN socket, `CL_Can_Source`, the decoder and `can-sim` exist. The daemon and the fault detector do not yet. Code in this document shows the intended design.
 
 ---
 
@@ -245,11 +245,31 @@ Use `can-sim`, not `cangen`, for real signals: `cangen` does not compute the cou
 cangen vcan0 -g 1 -I r                 # random IDs every 1 ms
 ```
 
-`can-sim` scenarios (M2): `normal`, `overheat`, `silence`, `malformed`, `bad-crc`, `burst`.
+`can-sim` sends the same frames in every run:
+
+| Scenario | Traffic |
+|---|---|
+| `normal` | A 60 s drive cycle: 0 to 120 km/h, hold, brake. All signals at their README periods |
+| `overheat` | As `normal`, but BatteryTemp goes from 45 to 70 °C and back in 25 s |
+| `silence` | 5 s of `normal`, 5 s without frames, repeated |
+| `malformed` | `normal`, plus a frame to reject every 100 ms: wrong length, extended, remote or repeated counter |
+| `bad-crc` | `normal`, but every fifth speed frame has a wrong CRC. Never long enough for `SENSOR_TIMEOUT` |
+| `burst` | Speed and rpm every 1 ms: about 2,000 frames/s, all valid |
 
 ```bash
-./build/can-sim --can vcan0 --scenario normal
+./build/can-sim --can vcan0 --scenario normal                # until Ctrl+C
+./build/can-sim --can vcan0 --scenario burst --duration 10   # seconds
 ```
+
+### Watch the traffic
+
+Start `can-watch` in a second terminal. It uses the same socket and decoder as the daemon, so it shows the decoded value, or why a frame was rejected:
+
+```bash
+./build/can-watch --can vcan0
+```
+
+Both tools show about two lines per second for each signal. `--show all` shows every frame and `--show none` only the summary. `can-watch` always shows rejected frames. Use `candump vcan0` to also see IDs that the gateway filters out.
 
 ### Record and replay
 

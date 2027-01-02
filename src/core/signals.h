@@ -4,6 +4,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <string_view>
 
 namespace gateway::core {
 
@@ -11,6 +12,8 @@ namespace gateway::core {
 // value_milli = raw * milli_per_bit + offset_milli
 struct ST_Signal_Spec {
     std::uint32_t can_id{0U};
+    std::string_view name{};
+    std::string_view unit{};
     std::uint8_t frame_length{0U};
     std::uint8_t raw_bytes{0U};  // Little-endian, from byte 0
     bool has_protection{false};  // Alive counter and CRC
@@ -23,11 +26,11 @@ struct ST_Signal_Spec {
 constexpr std::uint64_t NS_PER_MS = 1'000'000U;
 
 constexpr ST_Signal_Spec VEHICLE_SPEED{
-    0x100U, 4U, 2U, true, 10, 0, 20U * NS_PER_MS, 100U * NS_PER_MS};
+    0x100U, "VehicleSpeed", "km/h", 4U, 2U, true, 10, 0, 20U * NS_PER_MS, 100U * NS_PER_MS};
 constexpr ST_Signal_Spec ENGINE_RPM{
-    0x101U, 2U, 2U, false, 250, 0, 20U * NS_PER_MS, 100U * NS_PER_MS};
+    0x101U, "EngineRpm", "rpm", 2U, 2U, false, 250, 0, 20U * NS_PER_MS, 100U * NS_PER_MS};
 constexpr ST_Signal_Spec BATTERY_TEMP{
-    0x102U, 1U, 1U, false, 1000, -40'000, 500U * NS_PER_MS, 1500U * NS_PER_MS};
+    0x102U, "BatteryTemp", "\u00B0C", 1U, 1U, false, 1000, -40'000, 500U * NS_PER_MS, 1500U * NS_PER_MS};
 
 constexpr std::array<ST_Signal_Spec, 3U> SIGNALS{VEHICLE_SPEED, ENGINE_RPM, BATTERY_TEMP};
 

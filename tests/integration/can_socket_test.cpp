@@ -1,9 +1,6 @@
-// Needs a CAN interface. As root, each test creates and deletes its own.
-// Otherwise vcan0 is used, and tests that change an interface are skipped.
-// With TG_REQUIRE_ALL_TESTS set, as in CI, a skip is a failure.
-
 #include "hal/can_socket.h"
 
+#include "can_interface_test.h"
 #include "core/can_decoder.h"
 #include "core/signals.h"
 #include "hal/monotonic_clock.h"
@@ -20,7 +17,6 @@
 #include <algorithm>
 #include <cerrno>
 #include <cstdint>
-#include <cstdlib>
 #include <initializer_list>
 #include <string>
 
@@ -36,39 +32,13 @@ using gateway::hal::E_Can_Event;
 using gateway::hal::monotonic_now_ns;
 using gateway::hal::ST_Can_Event;
 
-const std::string OWN_INTERFACE = "tgtest0";
-
-bool run_command(const std::string& command) {
-    return std::system(command.c_str()) == 0;
-}
-
-class CL_Can_Socket_Test : public ::testing::Test {
+class CL_Can_Socket_Test : public gateway::test::CL_Can_Interface_Test {
 protected:
     void SetUp() override {
-        if (is_root()) {
-            interface_name = OWN_INTERFACE;
-            ASSERT_TRUE(run_command("ip link add " + interface_name + " type vcan"));
-            ASSERT_TRUE(run_command("ip link set " + interface_name + " up"));
-        } else if (::if_nametoindex(interface_name.c_str()) == 0U) {
-            skip("no vcan0; see README section 12");
-            return;
+        CL_Can_Interface_Test::SetUp();
+        if (!IsSkipped() && !HasFatalFailure()) {
+            open_sender();
         }
-        open_sender();
-    }
-
-    void TearDown() override {
-        if (is_root() && (::if_nametoindex(OWN_INTERFACE.c_str()) != 0U)) {
-            EXPECT_TRUE(run_command("ip link delete " + OWN_INTERFACE));
-        }
-    }
-
-    static bool is_root() { return ::geteuid() == 0U; }
-
-    static void skip(const std::string& reason) {
-        if (std::getenv("TG_REQUIRE_ALL_TESTS") != nullptr) {
-            FAIL() << reason;
-        }
-        GTEST_SKIP() << reason;
     }
 
     void open_sender() {
@@ -96,7 +66,6 @@ protected:
         return socket.read();
     }
 
-    std::string interface_name = "vcan0";
     CL_Unique_Fd sender;
     CL_Can_Socket socket;
 };
@@ -188,13 +157,13 @@ TEST_F(CL_Can_Socket_Test, ReportsAnInterfaceThatGoesDownAndReopens) {
         return;
     }
     ASSERT_EQ(socket.open(interface_name), 0);
-    ASSERT_TRUE(run_command("ip link set " + interface_name + " down"));
+    ASSERT_TRUE(gateway::test::run_command("ip link set " + interface_name + " down"));
     const auto event = next_event();
     EXPECT_EQ(event.type, E_Can_Event::Failed);
     EXPECT_EQ(event.system_error, ENETDOWN);
     EXPECT_EQ(socket.open(interface_name), ENETDOWN);
 
-    ASSERT_TRUE(run_command("ip link set " + interface_name + " up"));
+    ASSERT_TRUE(gateway::test::run_command("ip link set " + interface_name + " up"));
     ASSERT_EQ(socket.open(interface_name), 0);
     open_sender();
     send(0x102, {0x41});
@@ -207,7 +176,7 @@ TEST_F(CL_Can_Socket_Test, ReportsADeletedInterface) {
         return;
     }
     ASSERT_EQ(socket.open(interface_name), 0);
-    ASSERT_TRUE(run_command("ip link delete " + interface_name));
+    ASSERT_TRUE(gateway::test::run_command("ip link delete " + interface_name));
     EXPECT_EQ(next_event().type, E_Can_Event::Failed);
     EXPECT_EQ(socket.open(interface_name), ENODEV);
 }

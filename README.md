@@ -6,7 +6,7 @@ A multi-process embedded Linux system in **C++17**. It reads vehicle data from C
 
 The focus is **predictable behaviour under failure**: every process can be killed, frozen or restarted, and the rest of the system keeps working or recovers.
 
-> **Status: M2 in progress.** The build, CI, the shared memory ring, the CAN decoder, the CAN socket and the event loop exist. The daemons and the CLI do not yet. The rest of this document is the design. Numbers marked *target* are goals, not results.
+> **Status: M2 in progress.** The build, CI, the shared memory ring, the CAN decoder, the CAN socket, the event loop and `can-sim` exist. The daemons and the CLI do not yet. The rest of this document is the design. Numbers marked *target* are goals, not results.
 
 ---
 
@@ -265,7 +265,7 @@ telemetry-gateway/
 │   ├── telemetry_main.cpp
 │   ├── manager_main.cpp
 │   └── monitor_main.cpp
-├── tools/can_sim.cpp         # Scenarios: normal, overheat, silence, malformed, bad-crc, burst
+├── tools/                    # can-watch and can-sim. Scenarios: normal, overheat, silence, malformed, bad-crc, burst
 ├── bench/                    # Shared memory vs Unix socket
 ├── scripts/                  # setup_vcan.sh, run_integration.sh
 ├── tests/
@@ -361,7 +361,7 @@ Write each section 6 test in the same milestone as the feature it checks. Do not
 
 ## 12. Quick Start
 
-These commands describe the intended workflow. **Build and test** works now. The rest will work once M1–M3 exist.
+These commands describe the intended workflow. **Build and test**, `can-sim` and `can-watch` work now. The rest will work once M1–M3 exist.
 
 ### Prerequisites
 
