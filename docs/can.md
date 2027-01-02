@@ -5,7 +5,7 @@ This document explains the parts of CAN that the gateway uses, and how to work w
 - The signal table (IDs, DLC, scale, period, timeout) lives in [README section 3](../README.md#3-can-signals). It is the only source of truth. This document explains it and never repeats the table.
 - Code that touches CAN follows [coding-standard.md](coding-standard.md).
 
-> **Status: M2 in progress.** The CAN socket, `CL_Can_Source`, the decoder and `can-sim` exist. The daemon and the fault detector do not yet. Code in this document shows the intended design.
+> **Status: M2 in progress.** The CAN socket, `CL_Can_Source`, the decoder, `can-sim` and the telemetry daemon exist. The fault detector does not yet. Code in this document shows the intended design.
 
 ---
 

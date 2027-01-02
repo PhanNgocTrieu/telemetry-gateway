@@ -21,3 +21,9 @@ The questions in README section 13 are answered here as the code for them is wri
 **Why:** a deleted and recreated interface has a new index, so the old socket would never receive frames again. One path handles both that and an interface that was only down.
 
 `bind` succeeds on an interface that is down, so `CL_Can_Socket::open` also checks `SO_ERROR`. Otherwise `CAN_DOWN` would clear for a moment on every retry.
+
+## CAN frame counters in the shared memory header
+
+**Decision:** the daemon writes its rejected, lost and dropped counters to the header with every heartbeat.
+
+**Why:** the CLI must be able to show why data is missing. The counters are continuous data, so they belong in shared memory and not on D-Bus. A reader may see counters from two different updates, which does not matter for display.

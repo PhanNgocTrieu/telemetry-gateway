@@ -39,6 +39,16 @@ add_library(gateway_ipc STATIC
 target_link_libraries(gateway_ipc PUBLIC gateway_hal)
 gateway_enable_warnings(gateway_ipc)
 
+add_library(gateway_app STATIC
+  src/app/telemetry_daemon.cpp
+  src/app/telemetry_pipeline.cpp)
+target_link_libraries(gateway_app PUBLIC gateway_core gateway_hal gateway_ipc)
+gateway_enable_warnings(gateway_app)
+
+add_executable(can-telemetry-daemon src/telemetry_main.cpp)
+target_link_libraries(can-telemetry-daemon PRIVATE gateway_app)
+gateway_enable_warnings(can-telemetry-daemon)
+
 add_library(can_tools STATIC
   tools/can_sim_scenario.cpp
   tools/can_text.cpp)

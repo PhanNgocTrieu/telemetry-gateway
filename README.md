@@ -6,7 +6,7 @@ A multi-process embedded Linux system in **C++17**. It reads vehicle data from C
 
 The focus is **predictable behaviour under failure**: every process can be killed, frozen or restarted, and the rest of the system keeps working or recovers.
 
-> **Status: M2 in progress.** The build, CI, the shared memory ring, the CAN decoder, the CAN socket, the event loop and `can-sim` exist. The daemons and the CLI do not yet. The rest of this document is the design. Numbers marked *target* are goals, not results.
+> **Status: M2 in progress.** The build, CI, the shared memory ring, the CAN decoder, the CAN socket, the event loop, `can-sim` and the telemetry daemon exist. The CLI and the manager do not yet. The rest of this document is the design. Numbers marked *target* are goals, not results.
 
 ---
 
@@ -129,6 +129,7 @@ A classic SPSC queue is wrong here: two CLI instances would fight over one read 
 ```text
 Header:  magic | version | slot_size | capacity | generation | heartbeat_ns
          write_index                      (on its own cache line)
+         rejected | lost | dropped        (frame counters, updated with the heartbeat)
 Slots:   [ seq | payload words ] x 1024   (each slot aligned to 64 bytes)
 ```
 
@@ -262,6 +263,7 @@ telemetry-gateway/
 │   ├── core/                 # Decoder, fault detector, state machine (no OS calls)
 │   ├── hal/                  # CL_Can_Source, CL_Can_Socket, CL_Event_Loop, CL_Timer, CL_Unique_Fd
 │   ├── ipc/                  # Broadcast ring writer and reader, CL_Shm_Segment, D-Bus wrapper
+│   ├── app/                  # Telemetry pipeline and daemon, later the manager
 │   ├── telemetry_main.cpp
 │   ├── manager_main.cpp
 │   └── monitor_main.cpp
@@ -271,6 +273,7 @@ telemetry-gateway/
 ├── tests/
 │   ├── data/                 # Recorded candump logs for replay
 │   ├── unit/
+│   ├── allocation/           # Counts operator new while frames are handled
 │   ├── process/              # Ring stress test with real processes
 │   └── integration/
 ├── LICENSE
@@ -361,7 +364,7 @@ Write each section 6 test in the same milestone as the feature it checks. Do not
 
 ## 12. Quick Start
 
-These commands describe the intended workflow. **Build and test**, `can-sim` and `can-watch` work now. The rest will work once M1–M3 exist.
+These commands describe the intended workflow. **Build and test**, `can-sim`, `can-watch` and `can-telemetry-daemon` work now. The rest will work once M1–M3 exist.
 
 ### Prerequisites
 
@@ -411,7 +414,7 @@ sudo ip link set vcan0 up
 Use one terminal for each command:
 
 ```bash
-./build/can-telemetry-daemon --can vcan0
+./build/can-telemetry-daemon --can vcan0 --verbose    # counters every second
 ./build/connectivity-manager-daemon
 ./build/can-sim --can vcan0 --scenario normal
 ./build/diag-cli-monitor
