@@ -19,7 +19,8 @@ include(cmake/Sanitizers.cmake)
 
 add_library(gateway_core STATIC
   src/core/can_decoder.cpp
-  src/core/crc8.cpp)
+  src/core/crc8.cpp
+  src/core/value_text.cpp)
 target_include_directories(gateway_core PUBLIC src)
 gateway_enable_warnings(gateway_core)
 
@@ -40,14 +41,20 @@ target_link_libraries(gateway_ipc PUBLIC gateway_hal)
 gateway_enable_warnings(gateway_ipc)
 
 add_library(gateway_app STATIC
+  src/app/monitor_text.cpp
   src/app/telemetry_daemon.cpp
-  src/app/telemetry_pipeline.cpp)
+  src/app/telemetry_pipeline.cpp
+  src/app/telemetry_view.cpp)
 target_link_libraries(gateway_app PUBLIC gateway_core gateway_hal gateway_ipc)
 gateway_enable_warnings(gateway_app)
 
 add_executable(can-telemetry-daemon src/telemetry_main.cpp)
 target_link_libraries(can-telemetry-daemon PRIVATE gateway_app)
 gateway_enable_warnings(can-telemetry-daemon)
+
+add_executable(diag-cli-monitor src/monitor_main.cpp)
+target_link_libraries(diag-cli-monitor PRIVATE gateway_app)
+gateway_enable_warnings(diag-cli-monitor)
 
 add_library(can_tools STATIC
   tools/can_sim_scenario.cpp

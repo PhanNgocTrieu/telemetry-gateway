@@ -30,15 +30,6 @@ std::string to_text(const core::ST_Can_Frame& frame) {
     return text.str();
 }
 
-std::string value_to_text(std::int64_t value_milli) {
-    const bool is_negative = value_milli < 0;
-    const std::int64_t magnitude = is_negative ? -value_milli : value_milli;
-    std::ostringstream text;
-    text << (is_negative ? "-" : "") << (magnitude / 1000) << '.' << std::setfill('0')
-         << std::setw(2) << ((magnitude % 1000) / 10);
-    return text.str();
-}
-
 std::string_view to_text(core::E_Decode_Status status) {
     switch (status) {
         case core::E_Decode_Status::Ok:

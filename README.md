@@ -6,7 +6,7 @@ A multi-process embedded Linux system in **C++17**. It reads vehicle data from C
 
 The focus is **predictable behaviour under failure**: every process can be killed, frozen or restarted, and the rest of the system keeps working or recovers.
 
-> **Status: M2 in progress.** The build, CI, the shared memory ring, the CAN decoder, the CAN socket, the event loop, `can-sim` and the telemetry daemon exist. The CLI and the manager do not yet. The rest of this document is the design. Numbers marked *target* are goals, not results.
+> **Status: M2 in progress.** The build, CI, the shared memory ring, the CAN decoder, the CAN socket, the event loop, `can-sim`, the telemetry daemon and the CLI exist. The manager does not yet. The rest of this document is the design. Numbers marked *target* are goals, not results.
 
 ---
 
@@ -263,7 +263,7 @@ telemetry-gateway/
 │   ├── core/                 # Decoder, fault detector, state machine (no OS calls)
 │   ├── hal/                  # CL_Can_Source, CL_Can_Socket, CL_Event_Loop, CL_Timer, CL_Unique_Fd
 │   ├── ipc/                  # Broadcast ring writer and reader, CL_Shm_Segment, D-Bus wrapper
-│   ├── app/                  # Telemetry pipeline and daemon, later the manager
+│   ├── app/                  # Telemetry daemon and CLI logic, later the manager
 │   ├── telemetry_main.cpp
 │   ├── manager_main.cpp
 │   └── monitor_main.cpp
@@ -364,7 +364,7 @@ Write each section 6 test in the same milestone as the feature it checks. Do not
 
 ## 12. Quick Start
 
-These commands describe the intended workflow. **Build and test**, `can-sim`, `can-watch` and `can-telemetry-daemon` work now. The rest will work once M1–M3 exist.
+These commands describe the intended workflow. Everything works now except `connectivity-manager-daemon`, which comes with M3.
 
 ### Prerequisites
 

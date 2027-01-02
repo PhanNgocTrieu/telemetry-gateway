@@ -11,6 +11,7 @@ add_executable(unit_tests
   unit/event_loop_test.cpp
   unit/shm_segment_test.cpp
   unit/telemetry_pipeline_test.cpp
+  unit/telemetry_view_test.cpp
   unit/unique_fd_test.cpp)
 target_link_libraries(unit_tests PRIVATE can_tools gateway_app GTest::gtest_main Threads::Threads)
 target_include_directories(unit_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
@@ -37,9 +38,11 @@ add_executable(integration_tests
   integration/can_sim_test.cpp
   integration/can_socket_test.cpp
   integration/can_watch_test.cpp
+  integration/monitor_test.cpp
   integration/telemetry_daemon_test.cpp)
-add_dependencies(integration_tests can-sim can-telemetry-daemon can-watch)
+add_dependencies(integration_tests can-sim can-telemetry-daemon can-watch diag-cli-monitor)
 target_compile_definitions(integration_tests PRIVATE
+  TG_MONITOR_PATH="$<TARGET_FILE:diag-cli-monitor>"
   TG_TELEMETRY_DAEMON_PATH="$<TARGET_FILE:can-telemetry-daemon>"
   TG_CAN_SIM_PATH="$<TARGET_FILE:can-sim>"
   TG_CAN_WATCH_PATH="$<TARGET_FILE:can-watch>")

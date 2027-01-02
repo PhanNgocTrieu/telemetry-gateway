@@ -4,6 +4,7 @@
 #include "can_text.h"
 #include "core/can_decoder.h"
 #include "core/signals.h"
+#include "core/value_text.h"
 #include "hal/can_socket.h"
 #include "hal/event_loop.h"
 #include "hal/monotonic_clock.h"
@@ -117,7 +118,7 @@ private:
                     return item.can_id == result.signal_id;
                 });
             std::cout << std::setw(13) << spec->name << std::right << std::setw(9)
-                      << gateway::tools::value_to_text(result.value_milli) << ' ' << spec->unit;
+                      << gateway::core::value_to_text(result.value_milli) << ' ' << spec->unit;
         } else {
             std::cout << std::right << "REJECTED: " << gateway::tools::to_text(result.status);
         }

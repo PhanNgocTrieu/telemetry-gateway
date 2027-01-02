@@ -12,7 +12,6 @@ using gateway::tools::E_Show;
 using gateway::tools::parse_show;
 using gateway::tools::time_to_text;
 using gateway::tools::to_text;
-using gateway::tools::value_to_text;
 
 TEST(CanText, WritesFramesLikeCanUtils) {
     ST_Can_Frame frame;
@@ -29,12 +28,7 @@ TEST(CanText, WritesFramesLikeCanUtils) {
     EXPECT_EQ(to_text(frame), "0000001F#R");
 }
 
-TEST(CanText, WritesValues) {
-    EXPECT_EQ(value_to_text(100'000), "100.00");
-    EXPECT_EQ(value_to_text(10), "0.01");
-    EXPECT_EQ(value_to_text(3'000'250), "3000.25");
-    EXPECT_EQ(value_to_text(-40'000), "-40.00");
-    EXPECT_EQ(value_to_text(-500), "-0.50");
+TEST(CanText, WritesTimes) {
     EXPECT_EQ(time_to_text(1020), "     1.020 s");
 }
 

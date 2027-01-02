@@ -15,9 +15,6 @@ namespace gateway::tools {
 // The notation of can-utils, for example "100#10270065".
 std::string to_text(const core::ST_Can_Frame& frame);
 
-// Two decimals, which is exact for every signal: 100000 gives "100.00".
-std::string value_to_text(std::int64_t value_milli);
-
 std::string_view to_text(core::E_Decode_Status status);
 
 // Seconds since the start, for example "   1.020 s".
